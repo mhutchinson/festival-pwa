@@ -1,0 +1,23 @@
+{
+  "short_name": "Festival Map",
+  "name": "Festival & Estate Guide Map",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0b132b",
+  "theme_color": "#1c2541",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "description": "Interactive map and guide for guests around the village hall, reception, field, garden, house & conservatory.",
+  "categories": ["events", "navigation", "utilities"]
+}
