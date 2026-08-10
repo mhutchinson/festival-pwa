@@ -1,172 +1,204 @@
 import React, { useState, useEffect } from 'react';
-import { POINTS_OF_INTEREST } from './data/poiData';
-import { Header } from './components/Header';
-import { InteractiveMap } from './components/InteractiveMap';
-import { AreaTabs } from './components/AreaTabs';
-import { POIList } from './components/POIList';
-import { POIDetailModal } from './components/POIDetailModal';
-import { WalkingTourModal } from './components/WalkingTourModal';
-import { PWAInstallBanner } from './components/PWAInstallBanner';
-import { QuickFindBar } from './components/QuickFindBar';
+import { GUIDEBOOK_PAGES, GUIDEBOOK_METADATA } from './data/guidebookData';
+import { BookPage } from './components/BookPage';
+import { BookNavigation } from './components/BookNavigation';
+import { Sparkles, Printer, Wifi, WifiOff, Sun, Moon } from 'lucide-react';
 
 export default function App() {
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState('light'); // default light theme for readable guidebook feel
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
-  
-  const [selectedArea, setSelectedArea] = useState('all');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedPOI, setSelectedPOI] = useState(null);
-  const [userLocation, setUserLocation] = useState(null);
+  const [currentPageId, setCurrentPageId] = useState('cover');
+  const [isPrintAllMode, setIsPrintAllMode] = useState(false);
 
-  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
-  const [isTourModalOpen, setIsTourModalOpen] = useState(false);
+  // Read URL Hash for Deep Links (e.g. #map-field or #poi-firepit)
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash && GUIDEBOOK_PAGES.some(p => p.id === hash)) {
+        setCurrentPageId(hash);
+      }
+    };
 
-  // Monitor network status
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Keyboard Arrow Key Page Navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        handleNextPage();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        handlePrevPage();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentPageId]);
+
+  // Monitor Network Status
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
-
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
-
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
-  // Listen for PWA Install Prompt
-  useEffect(() => {
-    const handleBeforeInstall = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
-
-  // Apply theme dataset to body
+  // Apply Theme Dataset
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Handle PWA Install Trigger
-  const handleTriggerInstall = () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then((choiceResult) => {
-        if (choiceResult.outcome === 'accepted') {
-          console.log('User accepted PWA install prompt');
-        }
-        setDeferredPrompt(null);
-        setIsInstallModalOpen(false);
-      });
+  // Current page object and index
+  const currentPageIndex = GUIDEBOOK_PAGES.findIndex(p => p.id === currentPageId);
+  const currentPage = GUIDEBOOK_PAGES[currentPageIndex] || GUIDEBOOK_PAGES[0];
+
+  const handleNavigatePage = (pageId) => {
+    setCurrentPageId(pageId);
+    window.location.hash = pageId;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNextPage = () => {
+    if (currentPageIndex < GUIDEBOOK_PAGES.length - 1) {
+      const nextId = GUIDEBOOK_PAGES[currentPageIndex + 1].id;
+      handleNavigatePage(nextId);
     }
   };
 
-  // Quick Find Trigger from Bottom Bar
-  const handleQuickFind = ({ poiId, category }) => {
-    if (poiId) {
-      const found = POINTS_OF_INTEREST.find(p => p.id === poiId);
-      if (found) {
-        setSelectedPOI(found);
-        setSelectedArea(found.areaId);
-      }
-    } else if (category) {
-      setSelectedCategory(category);
-      setSelectedArea('all');
+  const handlePrevPage = () => {
+    if (currentPageIndex > 0) {
+      const prevId = GUIDEBOOK_PAGES[currentPageIndex - 1].id;
+      handleNavigatePage(prevId);
     }
+  };
+
+  const handlePrintBooklet = () => {
+    setIsPrintAllMode(true);
+    setTimeout(() => {
+      window.print();
+      setIsPrintAllMode(false);
+    }, 300);
+  };
+
+  const handlePrintSinglePage = () => {
+    window.print();
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       
-      {/* Top Header Shell */}
-      <Header
-        isOffline={isOffline}
-        theme={theme}
-        setTheme={setTheme}
-        onOpenInstallModal={() => setIsInstallModalOpen(true)}
-        onStartTour={() => setIsTourModalOpen(true)}
-      />
+      {/* Top Header */}
+      <header className="app-header no-print">
+        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+          
+          <div
+            onClick={() => handleNavigatePage('cover')}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+          >
+            <div style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'var(--accent-gold)',
+              color: '#000000',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800
+            }}>
+              📖
+            </div>
+            <div>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 800 }}>
+                {GUIDEBOOK_METADATA.title}
+              </h1>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                Digital & Printable Guidebook
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              padding: '3px 8px',
+              borderRadius: '99px',
+              background: isOffline ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              color: isOffline ? 'var(--accent-red)' : 'var(--accent-green)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}>
+              {isOffline ? <WifiOff size={11} /> : <Wifi size={11} />}
+              {isOffline ? 'Offline' : 'PWA Ready'}
+            </span>
+
+            <button
+              onClick={handlePrintBooklet}
+              className="glass-pill"
+              style={{
+                padding: '6px 12px',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <Printer size={14} />
+              Print Booklet
+            </button>
+          </div>
+
+        </div>
+      </header>
 
       {/* Main Content Area */}
       <main className="app-main">
-        
-        {/* Area Selection Tabs */}
-        <div>
-          <h2 style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-            Filter by Zone
-          </h2>
-          <AreaTabs
-            selectedArea={selectedArea}
-            onSelectArea={(areaId) => {
-              setSelectedArea(areaId);
-              if (selectedPOI && selectedPOI.areaId !== areaId && areaId !== 'all') {
-                setSelectedPOI(null);
-              }
-            }}
+        {isPrintAllMode ? (
+          /* Render all pages sequentially for A4 booklet printing */
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {GUIDEBOOK_PAGES.map((page) => (
+              <BookPage
+                key={page.id}
+                page={page}
+                onNavigatePage={handleNavigatePage}
+                onPrintSinglePage={handlePrintSinglePage}
+              />
+            ))}
+          </div>
+        ) : (
+          /* Single Page View (Digital Book Mode) */
+          <BookPage
+            page={currentPage}
+            onNavigatePage={handleNavigatePage}
+            onPrintSinglePage={handlePrintSinglePage}
           />
-        </div>
-
-        {/* Interactive Map Visualizer */}
-        <div>
-          <InteractiveMap
-            selectedArea={selectedArea}
-            onSelectArea={setSelectedArea}
-            selectedPOI={selectedPOI}
-            onSelectPOI={setSelectedPOI}
-            userLocation={userLocation}
-            setUserLocation={setUserLocation}
-          />
-        </div>
-
-        {/* POI Directory List */}
-        <div>
-          <POIList
-            selectedArea={selectedArea}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            onSelectPOI={setSelectedPOI}
-            selectedPOI={selectedPOI}
-            onStartTour={() => setIsTourModalOpen(true)}
-          />
-        </div>
-
+        )}
       </main>
 
-      {/* Floating Bottom Quick Find Bar */}
-      <QuickFindBar
-        onQuickFind={handleQuickFind}
-        onStartTour={() => setIsTourModalOpen(true)}
-      />
-
-      {/* POI Detail Modal */}
-      <POIDetailModal
-        poi={selectedPOI}
-        onClose={() => setSelectedPOI(null)}
-        onSetAsLocation={(coords) => setUserLocation(coords)}
-        onStartTour={() => setIsTourModalOpen(true)}
-      />
-
-      {/* Field Walking Tour Modal */}
-      <WalkingTourModal
-        isOpen={isTourModalOpen}
-        onClose={() => setIsTourModalOpen(false)}
-        onSelectPOI={(poi) => {
-          setSelectedPOI(poi);
-          setSelectedArea(poi.areaId);
-        }}
-      />
-
-      {/* PWA Installation Instructions Modal */}
-      <PWAInstallBanner
-        isOpen={isInstallModalOpen}
-        onClose={() => setIsInstallModalOpen(false)}
-        deferredPrompt={deferredPrompt}
-        onTriggerInstall={handleTriggerInstall}
-      />
+      {/* Bottom Floating Navigation Toolbar */}
+      {!isPrintAllMode && (
+        <BookNavigation
+          currentPageNumber={currentPage.pageNumber}
+          totalPages={GUIDEBOOK_PAGES.length}
+          onPrevPage={handlePrevPage}
+          onNextPage={handleNextPage}
+          onGoToTOC={() => handleNavigatePage('contents')}
+          onPrintBooklet={handlePrintBooklet}
+          theme={theme}
+          setTheme={setTheme}
+        />
+      )}
 
     </div>
   );

@@ -3,24 +3,23 @@
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Theme Colors - Dark Festival Default */
-  --bg-color: #0b132b;
-  --bg-surface: #1c2541;
-  --bg-surface-elevated: #2a385c;
-  --bg-glass: rgba(28, 37, 65, 0.75);
+  --bg-color: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-surface-elevated: #334155;
+  --bg-glass: rgba(30, 41, 59, 0.85);
+  --bg-map-surface: #0f172a;
   --border-color: rgba(255, 255, 255, 0.12);
-  --border-glow: rgba(99, 102, 241, 0.3);
+  --border-glow: rgba(245, 158, 11, 0.3);
 
   --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
 
   --accent-gold: #f59e0b;
   --accent-gold-glow: rgba(245, 158, 11, 0.4);
   --accent-neon: #8b5cf6;
   --accent-green: #10b981;
   --accent-cyan: #06b6d4;
-  --accent-pink: #ec4899;
-  --accent-red: #ef4444;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -37,15 +36,16 @@
 }
 
 [data-theme='light'] {
-  --bg-color: #f1f5f9;
+  --bg-color: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #f8fafc;
-  --bg-glass: rgba(255, 255, 255, 0.85);
-  --border-color: rgba(0, 0, 0, 0.08);
-  --border-glow: rgba(99, 102, 241, 0.2);
+  --bg-surface-elevated: #f1f5f9;
+  --bg-glass: rgba(255, 255, 255, 0.95);
+  --bg-map-surface: #f8fafc;
+  --border-color: rgba(0, 0, 0, 0.12);
+  --border-glow: rgba(245, 158, 11, 0.2);
 
   --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-secondary: #334155;
   --text-muted: #64748b;
 
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
@@ -77,30 +77,14 @@ html, body {
   flex-direction: column;
 }
 
-/* Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: var(--radius-full);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-/* Glassmorphism Utilities */
+/* Glassmorphism Panels */
 .glass-panel {
   background: var(--bg-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .glass-pill {
@@ -111,20 +95,9 @@ html, body {
   border-radius: var(--radius-full);
 }
 
-/* Keyframe Animations */
-@keyframes pulseGlow {
-  0% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 var(--accent-gold-glow); }
-  50% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-  100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
-}
-
-@keyframes mapPinBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
+/* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -132,44 +105,7 @@ html, body {
   animation: fadeIn var(--transition-normal) forwards;
 }
 
-.pin-active-pulse {
-  animation: pulseGlow 2s infinite ease-in-out;
-}
-
-/* Interactive SVG Map Styles */
-.map-container {
-  position: relative;
-  width: 100%;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 30%, rgba(30, 41, 59, 0.8) 0%, rgba(11, 19, 43, 0.95) 100%);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-lg);
-  user-select: none;
-}
-
-[data-theme='light'] .map-container {
-  background: radial-gradient(circle at 50% 30%, #f8fafc 0%, #e2e8f0 100%);
-}
-
-.map-area-shape {
-  transition: fill var(--transition-fast), stroke var(--transition-fast), transform var(--transition-fast);
-  cursor: pointer;
-}
-.map-area-shape:hover {
-  filter: brightness(1.15);
-}
-
-.map-path-line {
-  stroke-dasharray: 6, 6;
-  animation: dashMove 30s linear infinite;
-}
-
-@keyframes dashMove {
-  to { stroke-dashoffset: -120; }
-}
-
-/* PWA App Shell Container */
+/* App Header */
 .app-header {
   position: sticky;
   top: 0;
@@ -183,54 +119,94 @@ html, body {
 
 .app-main {
   flex: 1;
-  max-width: 1200px;
+  max-width: 800px;
   width: 100%;
   margin: 0 auto;
-  padding: 16px;
+  padding: 20px 16px 80px 16px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-/* POI Cards Grid */
-.poi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-/* Modal Overlay */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.modal-content {
-  width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  overflow-y: auto;
+/* Book Page Sheet Container */
+.book-page-sheet {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  padding: 24px;
+  padding: 32px;
   box-shadow: var(--shadow-lg);
+  min-height: 580px;
 }
 
-/* Quick Floating Bar */
-.bottom-floating-bar {
-  position: sticky;
-  bottom: 16px;
-  z-index: 35;
-  margin: 0 auto;
-  width: calc(100% - 32px);
-  max-width: 480px;
+@media (max-width: 600px) {
+  .book-page-sheet {
+    padding: 20px 16px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* ==========================================
+   PRINT STYLES FOR PHYSICAL BOOKLETS & SIGNS
+   ========================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  html, body, #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+  }
+
+  .no-print, .app-header, .no-print-bar {
+    display: none !important;
+  }
+
+  .app-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .book-page-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+    box-shadow: none !important;
+    padding: 20px !important;
+    margin-bottom: 0 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    min-height: 90vh !important;
+  }
+
+  .glass-panel {
+    background: #ffffff !important;
+    border: 1px solid #666666 !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+
+  .printable-placard-card {
+    border: 2px solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .placard-header-bg {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  text {
+    fill: #000000 !important;
+  }
 }
